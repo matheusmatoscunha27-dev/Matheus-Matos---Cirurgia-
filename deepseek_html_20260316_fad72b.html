@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Mental - Farmacologia em Cirurgia Odontológica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* TELA DE CARREGAMENTO */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-content h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .loading-content h2 {
+            font-size: 2em;
+            margin-bottom: 30px;
+            font-weight: 300;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .loading-content p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            margin: 30px auto;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #764ba2;
+            padding-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: white;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            padding: 15px 25px;
+            border-radius: 50px;
+            margin: 40px 0 30px 0;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .card-anti {
+            border-top: 5px solid #ff6b6b;
+        }
+
+        .card-antib {
+            border-top: 5px solid #4ecdc4;
+        }
+
+        .card-analg {
+            border-top: 5px solid #45b7d1;
+        }
+
+        .card h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed #ddd;
+        }
+
+        .card-anti h2 { color: #ff6b6b; }
+        .card-antib h2 { color: #4ecdc4; }
+        .card-analg h2 { color: #45b7d1; }
+
+        .info-item {
+            margin: 15px 0;
+        }
+
+        .info-label {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #555;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .info-value {
+            color: #333;
+            line-height: 1.6;
+            padding-left: 10px;
+        }
+
+        .contra-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .contra-list li {
+            padding: 5px 0 5px 25px;
+            position: relative;
+            color: #666;
+        }
+
+        .contra-list li:before {
+            content: "•";
+            color: #ff6b6b;
+            font-weight: bold;
+            position: absolute;
+            left: 5px;
+            font-size: 1.5em;
+        }
+
+        .card-antib .contra-list li:before { color: #4ecdc4; }
+        .card-analg .contra-list li:before { color: #45b7d1; }
+
+        .legend {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 40px 0;
+            border: 2px dashed #764ba2;
+        }
+
+        .legend h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-family: monospace;
+            font-size: 1.1em;
+        }
+
+        .escada-analgesica {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+        }
+
+        .escada-title {
+            text-align: center;
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+        }
+
+        .degraus {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .degrau {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .degrau-1 {
+            background: #45b7d1;
+        }
+
+        .degrau-2 {
+            background: #4ecdc4;
+        }
+
+        .degrau-3 {
+            background: #ff6b6b;
+        }
+
+        .seta {
+            font-size: 2em;
+            color: #666;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px 20px 20px 20px;
+            border-top: 2px solid #ddd;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+        }
+
+        .footer h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .footer p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .footer .creditos {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+            font-style: italic;
+        }
+
+        .footer-destaque {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+
+            .loading-content h1 {
+                font-size: 2em;
+            }
+
+            .loading-content h2 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- TELA DE CARREGAMENTO -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <h1>🧠 MAPA MENTAL</h1>
+            <h2>Farmacologia em Cirurgia Odontológica</h2>
+            <div class="loader"></div>
+            <p>Carregando...</p>
+            <p style="margin-top: 50px; font-size: 1.1em;">Desenvolvido por Matheus Matos</p>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="container">
+        <h1>🧠 MAPA MENTAL</h1>
+        <div class="subtitle">Farmacologia Aplicada à Cirurgia Odontológica</div>
+
+        <!-- ANTI-INFLAMATÓRIOS -->
+        <div class="section-title">🔴 ANTI-INFLAMATÓRIOS (AINEs)</div>
+        <div class="card-container">
+            <!-- Ibuprofeno -->
+            <div class="card card-anti">
+                <h2>IBUPROFENO</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Ibuprofeno</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Comprimidos 400mg / 600mg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">400-600mg de 8/8h • 3-5 dias</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade</li>
+                        <li>Úlcera péptica ativa</li>
+                        <li>Insuficiência renal/hepática grave</li>
+                        <li>Asma por AAS/AINEs</li>
+                        <li>3º trimestre de gestação</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Cetoprofeno -->
+            <div class="card card-anti">
+                <h2>CETOPROFENO</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Cetoprofeno</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Cápsulas 50mg / 100mg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">50-100mg de 8/8h ou 12/12h • 3 dias</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade</li>
+                        <li>Insuficiência cardíaca grave</li>
+                        <li>Úlcera péptica/hemorragia digestiva</li>
+                        <li>Doença inflamatória intestinal</li>
+                        <li>Gestantes e lactantes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Nimesulida -->
+            <div class="card card-anti">
+                <h2>NIMESULIDA</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Nimesulida</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Comprimidos 100mg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">100mg de 12/12h • 3-5 dias</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade</li>
+                        <li>Insuficiência hepática (hepatotoxicidade)</li>
+                        <li>Úlcera péptica ativa</li>
+                        <li>Crianças < 12 anos</li>
+                        <li>Gestantes e lactantes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANTIBIÓTICOS -->
+        <div class="section-title">🟢 ANTIBIÓTICOS</div>
+        <div class="card-container">
+            <!-- Amoxicilina -->
+            <div class="card card-antib">
+                <h2>AMOXICILINA</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Amoxicilina tri-hidratada</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Cápsulas 500mg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">500mg de 8/8h • 7 dias</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade a penicilinas</li>
+                        <li>Mononucleose infecciosa (risco exantema)</li>
+                        <li>Alergia cruzada com cefalosporinas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Clindamicina -->
+            <div class="card card-antib">
+                <h2>CLINDAMICINA</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Clindamicina cloridrato</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Cápsulas 300mg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">300mg de 6/6h • 7 dias</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade</li>
+                        <li>Colite pseudomembranosa (histórico)</li>
+                        <li>Doenças gastrointestinais graves</li>
+                        <li>Insuficiência hepática grave</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Azitromicina -->
+            <div class="card card-antib">
+                <h2>AZITROMICINA</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Azitromicina di-hidratada</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Comprimidos 500mg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">500mg 1x/dia • 3 dias (dose total 1,5g)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade a macrolídeos</li>
+                        <li>Insuficiência hepática grave</li>
+                        <li>Prolongamento QT (arritmias)</li>
+                        <li>Miastenia gravis</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALGÉSICOS -->
+        <div class="section-title">🔵 ANALGÉSICOS</div>
+        <div class="card-container">
+            <!-- Dipirona -->
+            <div class="card card-analg">
+                <h2>DIPIRONA</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Dipirona monoidratada</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Comprimidos 500mg / 1g</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">500mg-1g de 6/6h (enquanto dor)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade (asma por AAS)</li>
+                        <li>Agranulocitose (histórico/risco)</li>
+                        <li>Insuficiência renal/hepática grave</li>
+                        <li>Porfiria hepática</li>
+                        <li>Crianças < 3 meses</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Paracetamol -->
+            <div class="card card-analg">
+                <h2>PARACETAMOL</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Paracetamol</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Comprimidos 500mg / 750mg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">500mg-1g de 6/8h • máx 4g/dia</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade</li>
+                        <li>Insuficiência hepática grave</li>
+                        <li>Alcoolismo crônico</li>
+                        <li>Crianças (ajuste rigoroso)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Codeína -->
+            <div class="card card-analg">
+                <h2>CODEÍNA</h2>
+                <div class="info-item">
+                    <span class="info-label">Substância ativa:</span>
+                    <span class="info-value">Fosfato de codeína</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Apresentação (VO):</span>
+                    <span class="info-value">Comprimidos 30mg / 60mg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Posologia:</span>
+                    <span class="info-value">30-60mg de 6/6h • 2-3 dias</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Contraindicações:</span>
+                    <ul class="contra-list">
+                        <li>Hipersensibilidade</li>
+                        <li>Insuficiência respiratória</li>
+                        <li>Crianças < 12 anos</li>
+                        <li>Gestantes e lactantes</li>
+                        <li>Dependência de opioides</li>
+                        <li>Uso com IMAO</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEGENDA -->
+        <div class="legend">
+            <h3>📌 LEGENDA</h3>
+            <div class="legend-grid">
+                <div class="legend-item">VO = Via Oral</div>
+                <div class="legend-item">AAS = Ácido Acetilsalicílico</div>
+                <div class="legend-item">AINEs = Anti-inflamatórios não esteroidais</div>
+                <div class="legend-item">IMAO = Inibidores da Monoaminoxidase</div>
+                <div class="legend-item">GI = Gastrointestinal</div>
+                <div class="legend-item">QT = Intervalo QT (coração)</div>
+                <div class="legend-item">CYP2D6 = Enzima hepática</div>
+            </div>
+        </div>
+
+        <!-- ESCADA ANALGÉSICA -->
+        <div class="escada-analgesica">
+            <div class="escada-title">📈 ESCADA ANALGÉSICA DA OMS</div>
+            <div class="degraus">
+                <div class="degrau degrau-3">
+                    <strong>DOR INTENSA</strong><br>
+                    CODEÍNA<br>
+                    30-60mg 6/6h
+                </div>
+                <div class="seta">↓</div>
+                <div class="degrau degrau-2">
+                    <strong>DOR MODERADA</strong><br>
+                    CODEÍNA + DIPIRONA/PARACETAMOL
+                </div>
+                <div class="seta">↓</div>
+                <div class="degrau degrau-1">
+                    <strong>DOR LEVE</strong><br>
+                    DIPIRONA ou PARACETAMOL
+                </div>
+            </div>
+        </div>
+
+        <!-- DICAS DE ESTUDO -->
+        <div style="background: #e8f4f8; border-radius: 15px; padding: 25px; margin: 30px 0;">
+            <h3 style="color: #333; margin-bottom: 20px; text-align: center;">🎯 DICAS DE ESTUDO</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div style="background: white; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #ff6b6b;">🔴 Anti-inflamatórios:</strong> Inibição de prostaglandinas, riscos gastrointestinais/renais
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #4ecdc4;">🟢 Antibióticos:</strong> Amoxicilina = 1ª escolha; Clindamicina = alérgicos/anaeróbios; Azitromicina = curta duração
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px;">
+                    <strong style="color: #45b7d1;">🔵 Analgésicos:</strong> Escada da OMS: 1º degrau Dipirona/Paracetamol, 2º degrau Codeína
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER COM CRÉDITOS -->
+        <div class="footer">
+            <h3>🧠 Mapa Mental - Farmacologia em Cirurgia Odontológica</h3>
+            <p>
+                <span class="footer-destaque">Desenvolvido por Matheus Matos</span><br>
+                <br>
+                <strong>Cirurgia e Traumatologia Buco-Maxilo-Facial</strong><br>
+                Prof. Jorge Rodrigues<br>
+                <br>
+                <div class="creditos">
+                    © 2026 - Todos os direitos reservados<br>
+                    Material didático para fins educacionais
+                </div>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Script para controlar a tela de carregamento
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loadingScreen').classList.add('fade-out');
+                document.body.classList.add('loaded');
+                
+                // Remove a tela de carregamento do DOM após a transição
+                setTimeout(function() {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 800);
+            }, 2000); // 2 segundos de carregamento
+        });
+    </script>
+</body>
+</html>
